@@ -1,0 +1,15 @@
+{
+	"name": "dvlyon-rpg-maker-mv-pixijs-v8",
+	"version": "1.0.0",
+	"private": true,
+	"description": "An RPG Maker MV plugin that runs the engine on PixiJS 8",
+	"license": "MPL-2.0",
+	"scripts": {
+		"build": "node build.js",
+		"check": "node --check DvLyon_PixiJS8.js"
+	},
+	"devDependencies": {
+		"@pixi/tilemap": "5.0.2",
+		"pixi.js": "8.24.0"
+	}
+}
