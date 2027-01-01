@@ -3952,7 +3952,7 @@ fn mainFrag(
 
 	// PixiJS 8 keeps every object it has drawn until the object is unloaded, which
 	// would keep each ended scene in memory. The objects can still be drawn again.
-	Graphics.releaseScene = function(object) {
+	Graphics.releaseObject = function(object) {
 		if (object.unload) {
 			object.unload()
 		}
@@ -3966,7 +3966,15 @@ fn mainFrag(
 			group.instructionSet.reset()
 			group.structureDidChange = true
 		}
-		object.children.forEach(this.releaseScene, this)
+	}
+
+	// Lists an object and everything below it.
+	Graphics.collectObjects = function(object) {
+		const objects = [object]
+		for (let i = 0; i < objects.length; i++) {
+			objects.push.apply(objects, objects[i].children)
+		}
+		return objects
 	}
 
 	/* SceneManager */
@@ -3986,12 +3994,13 @@ fn mainFrag(
 	const _SceneManager_changeScene = SceneManager.changeScene
 	SceneManager.changeScene = function() {
 		const scene = this._scene
-		// Some scenes detach their children when they end, so note them first.
-		const children = scene && this.isSceneChanging() ? scene.children.slice() : []
+		const isEnding = scene && this.isSceneChanging() && !this.isCurrentSceneBusy()
+		// Scenes and window layers detach their children when they end, so list
+		// everything first.
+		const objects = isEnding ? Graphics.collectObjects(scene) : []
 		_SceneManager_changeScene.call(this)
-		if (scene && scene !== this._scene) {
-			Graphics.releaseScene(scene)
-			children.forEach(Graphics.releaseScene, Graphics)
+		if (scene !== this._scene) {
+			objects.forEach(Graphics.releaseObject, Graphics)
 		}
 	}
 
